@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pipeline Scenario Planning Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <style>
+        body { background-color: #f8f9fa; }
+        .card { margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header { background: #343a40; color: white; padding: 20px 0; margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>Pipeline Scenario Planning Dashboard</h1>
+            <p class="lead">Evaluating Repair vs. Replacement Strategies over a 10-Year Horizon</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card p-3">
+                    <h5>Simulation Controls</h5>
+                    <label for="propensityRange" class="form-label">Replacement Propensity: <span id="propensityVal">1.0</span></label>
+                    <input type="range" class="form-range" min="0" max="5" step="1" id="propensityRange" value="3">
+                    <p class="text-muted small">
+                        0: Never Replace (Repair only)<br>
+                        Higher: More likely to replace if cost-effective.
+                    </p>
+                    <div class="mt-3">
+                        <h6>Key Stats (Total 10yr)</h6>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Avg. Total Cost
+                                <span class="badge bg-primary rounded-pill" id="statCost">$0</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Avg. Total Failures
+                                <span class="badge bg-danger rounded-pill" id="statFailures">0</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="card">
+                    <div id="costPlot" style="height: 400px;"></div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div id="failurePlot" style="height: 400px;"></div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div id="conditionPlot" style="height: 400px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const propensities = [0, 0.1, 0.5, 1.0, 2.0, 5.0];
+        let simData = {};
+
+        async function init() {
+            const response = await fetch('sim_results.json');
+            simData = await response.json();
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            const index = document.getElementById('propensityRange').value;
+            const p = propensities[index];
+            document.getElementById('propensityVal').innerText = p;
+
+            const data = simData[p];
+            
+            // Aggregate data by year
+            const years = [1,2,3,4,5,6,7,8,9,10];
+            const avgCosts = years.map(y => {
+                const yearData = data.filter(d => d.year === y);
+                return yearData.reduce((acc, curr) => acc + curr.cost, 0) / yearData.length;
+            });
+            const avgFailures = years.map(y => {
+                const yearData = data.filter(d => d.year === y);
+                return yearData.reduce((acc, curr) => acc + curr.failures, 0) / yearData.length;
+            });
+            const avgCritical = years.map(y => {
+                const yearData = data.filter(d => d.year === y);
+                return yearData.reduce((acc, curr) => acc + curr.critical_count, 0) / yearData.length;
+            });
+
+            // Update Stats
+            const totalCost = avgCosts.reduce((a,b) => a+b, 0);
+            const totalFailures = avgFailures.reduce((a,b) => a+b, 0);
+            document.getElementById('statCost').innerText = '$' + (totalCost/1e6).toFixed(1) + 'M';
+            document.getElementById('statFailures').innerText = totalFailures.toFixed(0);
+
+            // Plots
+            Plotly.newPlot('costPlot', [{
+                x: years, y: avgCosts, type: 'bar', name: 'Yearly Cost', marker: {color: '#0d6efd'}
+            }, {
+                x: years, y: avgCosts.map((sum => value => sum += value)(0)), type: 'scatter', mode: 'lines+markers', name: 'Cumulative Cost', yaxis: 'y2', line: {color: '#ffc107'}
+            }], {
+                title: 'Yearly and Cumulative Costs',
+                xaxis: {title: 'Year'},
+                yaxis: {title: 'Yearly Cost ($)'},
+                yaxis2: {title: 'Cumulative Cost ($)', overlaying: 'y', side: 'right'},
+                legend: {orientation: 'h', y: -0.2}
+            });
+
+            Plotly.newPlot('failurePlot', [{
+                x: years, y: avgFailures, type: 'scatter', mode: 'lines+markers', name: 'Avg Failures', line: {color: '#dc3545'}
+            }], {
+                title: 'Average Failures per Year',
+                xaxis: {title: 'Year'},
+                yaxis: {title: 'Failures'}
+            });
+
+            Plotly.newPlot('conditionPlot', [{
+                x: years, y: avgCritical, type: 'scatter', mode: 'lines+markers', name: 'Critical Pipes', fill: 'tozeroy', line: {color: '#6f42c1'}
+            }], {
+                title: 'Estimated Critical Pipes over Time',
+                xaxis: {title: 'Year'},
+                yaxis: {title: 'Count'}
+            });
+        }
+
+        document.getElementById('propensityRange').addEventListener('input', updateDashboard);
+        init();
+    </script>
+</body>
+</html>
