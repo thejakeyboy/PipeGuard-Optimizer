@@ -72,7 +72,7 @@ def run_detailed_simulation(propensity, years=10, num_sims=20):
                 
     return yearly_data
 
-propensities = [0, 0.1, 0.5, 1.0, 2.0, 5.0]
+propensities = [round(x, 2) for x in np.arange(0, 0.41, 0.02)]
 all_results = {}
 
 for p in propensities:

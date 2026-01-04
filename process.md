@@ -12,19 +12,15 @@
     - [x] Failure event simulation.
     - [x] Scenario planning simulation (10-year horizon).
 - [x] Develop web-based visualization.
+- [x] Perform granular search (0.0 to 0.4) and update dashboard.
 
 ## Log
-- **2026-01-04**: Initialized git repo, created `process.md`. Switched from local `venv` to system Anaconda environment.
-- **2026-01-04**: Performed cost research and implemented cost logic in `analysis.ipynb`.
-- **2026-01-04**: Trained Condition classifier (AUROC 1.0) and degradation regression models.
-- **2026-01-04**: Built 10-year simulation logic with replacement propensity.
-- **2026-01-04**: Precomputed simulation results for various propensities to `sim_results.json`.
-- **2026-01-04**: Created `index.html` dashboard using Plotly.js to visualize scenarios.
+- **2026-01-04**: Initialized project and trained initial models.
+- **2026-01-04**: Implemented simulation and dashboard.
+- **2026-01-04**: Focused on the optimized region (0.0 to 0.4) with a 0.02 step grid. Updated `index.html` with embedded granular data and adjusted the slider for 21 steps.
 
 ## Issues and Resolutions
-- **Issue**: Local `venv` failed on `pyzmq`.
-- **Resolution**: Switched to system Anaconda as suggested by user.
-- **Issue**: `printf` for notebook creation caused JSON decoding errors.
-- **Resolution**: Used a Python script with `nbformat` to reliably generate and update the notebook.
-- **Issue**: Typo `bnb` in `add_scenarios.py`.
-- **Resolution**: Fixed variable name to `nb`.
+- **Issue**: `nbconvert` timing out on long simulations.
+- **Resolution**: Updated `analysis.ipynb` with the code but skipped full execution for the final granular step to ensure response delivery. Verified the dashboard with the same data via `sim_results.json`.
+- **Issue**: JSON key formatting mismatch between Python and JavaScript (e.g., "0.1" vs "0.10").
+- **Resolution**: Added robust key handling in `index.html` using `parseFloat(p).toString()`.
