@@ -39,14 +39,14 @@ Perform a granular grid search to find the optimal replacement policy.
 3.  **Visualization**: Generate boxplots in the notebook showing total cost distribution across the propensity grid.
 
 ## Phase 5: Interactive Web Visualization
-Deliver a polished, single-page web dashboard (`index.html`).
-1.  **UI**: Use Bootstrap for layout and Material Design principles.
-2.  **Interactivity**: Provide a slider to adjust the propensity score (mapped to the 0.0–0.4 grid).
-3.  **Visuals**: Use Plotly.js to display:
-    *   Yearly vs. Cumulative Costs (Dual-axis bar/line chart).
-    *   Average Failure Events per Year.
-    *   Pipe Condition Distribution (e.g., count of Critical pipes over time).
-4.  **Portability**: Embed the precomputed simulation results as a JSON object within the HTML file to avoid CORS issues and ensure the dashboard works via `file://` protocol.
+Deliver a polished, multi-tab web dashboard (`index.html`).
+1.  **UI**: Use Bootstrap for layout and a clean, professional design (e.g., dark header, card-based components).
+2.  **Navigation**: Implement a tabbed interface with the following views:
+    *   **Simulation**: Core scenario planning with a propensity slider (0.0–0.4 grid). Include Plotly charts for Yearly/Cumulative Costs, Yearly Failures, and System Health (Critical pipe count).
+    *   **Pipe Decay**: Interactive visualization of degradation regression models. Include a dropdown to select different `Material` types and show predicted 20-year decay curves for Corrosion, Thickness Loss, and Material Loss.
+    *   **Raw Data Sample**: A responsive table displaying a random 20-row sample of the source dataset.
+    *   **Model Insights**: A summary of model performance (AUROC) and a visualization of **Feature Importance** (e.g., horizontal bar chart) for the Condition Classifier.
+3.  **Portability**: Embed all precomputed simulation results, decay curves, importance scores, and sample data as a JSON object within the HTML file to ensure the dashboard functions via the `file://` protocol without CORS issues.
 
 ## Phase 6: Finalization
 1.  Ensure `analysis.ipynb` is fully executed and documented.
