@@ -229,13 +229,23 @@
                 orientation: 'h',
                 marker: {color: '#20c997'}
             }], {
-                margin: {l: 150},
+                margin: {l: 180, r: 20, t: 20, b: 50},
                 xaxis: {title: 'Importance Score'},
-                yaxis: {autorange: 'reversed'}
-            });
+                yaxis: {autorange: 'reversed'},
+                autosize: true
+            }, {responsive: true});
 
             updateDashboard();
             updateDecayPlot();
+
+            // Add resize listener for all plots
+            window.addEventListener('resize', () => {
+                const plots = ['costPlot', 'failurePlot', 'conditionPlot', 'decayPlot', 'importancePlot'];
+                plots.forEach(p => {
+                    const el = document.getElementById(p);
+                    if (el && el.innerHTML) Plotly.Plots.resize(el);
+                });
+            });
         }
 
         function updateDashboard() {
@@ -276,20 +286,21 @@
                 yaxis: {title: 'Yearly Cost ($)'},
                 yaxis2: {title: 'Cumulative Cost ($)', overlaying: 'y', side: 'right', showgrid: false},
                 legend: {orientation: 'h', y: -0.2},
-                margin: {t: 30}
-            });
+                margin: {t: 30, b: 50, l: 50, r: 50},
+                autosize: true
+            }, {responsive: true});
 
             Plotly.newPlot('failurePlot', [{
                 x: years, y: avgFailures, type: 'scatter', mode: 'lines+markers', line: {color: '#dc3545', width: 2}, fill: 'tozeroy'
             }], {
-                xaxis: {title: 'Year'}, yaxis: {title: 'Failures'}, margin: {t: 30}
-            });
+                xaxis: {title: 'Year'}, yaxis: {title: 'Failures'}, margin: {t: 30, b: 50, l: 50, r: 20}, autosize: true
+            }, {responsive: true});
 
             Plotly.newPlot('conditionPlot', [{
                 x: years, y: avgCritical, type: 'scatter', mode: 'lines+markers', line: {color: '#6f42c1', width: 2}, fill: 'tonexty'
             }], {
-                xaxis: {title: 'Year'}, yaxis: {title: 'Count'}, margin: {t: 30}
-            });
+                xaxis: {title: 'Year'}, yaxis: {title: 'Count'}, margin: {t: 30, b: 50, l: 50, r: 20}, autosize: true
+            }, {responsive: true});
         }
 
         function updateDecayPlot() {
@@ -315,8 +326,10 @@
                 xaxis: {title: 'Years in Service'},
                 yaxis: {title: 'Percentage (%)'},
                 yaxis2: {title: 'Thickness Loss (mm)', overlaying: 'y', side: 'right', showgrid: false},
-                legend: {orientation: 'h', y: -0.2}
-            });
+                legend: {orientation: 'h', y: -0.2},
+                margin: {t: 60, b: 80, l: 60, r: 60},
+                autosize: true
+            }, {responsive: true});
         }
 
         document.getElementById('propensityRange').addEventListener('input', updateDashboard);
