@@ -171,7 +171,9 @@
                     <div class="col-md-6">
                         <div class="card h-100">
                             <div class="card-header">Feature Importance (Top 10)</div>
-                            <div id="importancePlot" style="height: 450px;"></div>
+                            <div class="card-body p-0">
+                                <div id="importancePlot" style="height: 400px; width: 100%;"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -229,7 +231,7 @@
                 orientation: 'h',
                 marker: {color: '#20c997'}
             }], {
-                margin: {l: 180, r: 20, t: 20, b: 50},
+                margin: {l: 200, r: 30, t: 20, b: 50},
                 xaxis: {title: 'Importance Score'},
                 yaxis: {autorange: 'reversed'},
                 autosize: true
@@ -240,11 +242,22 @@
 
             // Add resize listener for all plots
             window.addEventListener('resize', () => {
-                const plots = ['costPlot', 'failurePlot', 'conditionPlot', 'decayPlot', 'importancePlot'];
-                plots.forEach(p => {
-                    const el = document.getElementById(p);
-                    if (el && el.innerHTML) Plotly.Plots.resize(el);
+                resizeAllPlots();
+            });
+
+            // Trigger resize when tabs are switched to fix hidden-element dimension issues
+            document.querySelectorAll('button[data-bs-toggle="tab"]').forEach(tabEl => {
+                tabEl.addEventListener('shown.bs.tab', () => {
+                    resizeAllPlots();
                 });
+            });
+        }
+
+        function resizeAllPlots() {
+            const plots = ['costPlot', 'failurePlot', 'conditionPlot', 'decayPlot', 'importancePlot'];
+            plots.forEach(p => {
+                const el = document.getElementById(p);
+                if (el && el.innerHTML) Plotly.Plots.resize(el);
             });
         }
 
